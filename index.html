@@ -574,6 +574,28 @@
     el.textContent = msg;
   }
 
+  function terjemahkanErrorFirebase(code) {
+    switch (code) {
+      case 'auth/email-already-in-use':
+        return 'Email ini sudah terdaftar. Silakan pindah ke tab Masuk.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+        return 'Email atau password salah. Silakan cek kembali.';
+      case 'auth/user-not-found':
+        return 'Email belum terdaftar. Silakan pindah ke tab Daftar Baru.';
+      case 'auth/weak-password':
+        return 'Password terlalu pendek (minimal 6 karakter).';
+      case 'auth/invalid-email':
+        return 'Format email tidak valid.';
+      case 'auth/too-many-requests':
+        return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      case 'auth/network-request-failed':
+        return 'Koneksi internet bermasalah. Periksa jaringan Anda.';
+      default:
+        return 'Terjadi kesalahan. Silakan coba lagi.';
+    }
+  }
+
   async function handleAuthSubmit() {
     const email = document.getElementById('auth-email').value.trim();
     const pass = document.getElementById('auth-password').value;
@@ -587,9 +609,9 @@
         await auth.createUserWithEmailAndPassword(email, pass);
       }
     } catch (e) {
-      setAuthMsg(e.message);
+      setAuthMsg(terjemahkanErrorFirebase(e.code));
     }
-  }
+  }}
 
   async function handleForgotPassword() {
     const email = document.getElementById('auth-email').value.trim();
