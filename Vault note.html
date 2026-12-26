@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vault Note — Password & Akun</title>
+<style>
+  :root {
+    --bg-milk: #efe3d6;
+    --bg-milk-deep: #e2d1bf;
+    --card-bg: rgba(255, 251, 246, 0.88);
+    --card-border: rgba(139, 98, 66, 0.25);
+    --choco-border: #b89678;
+    --text-main: #2e1f14;
+    --text-muted: #6f5440;
+    --green-neon: #16a34a;
+    --green-bright: #22c55e;
+    --green-glow: rgba(22, 163, 74, 0.32);
+    --orange: #ea580c;
+    --orange-bright: #f97316;
+    --orange-glow: rgba(234, 88, 12, 0.30);
+    --danger: #dc2626;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-milk);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(249, 115, 22, 0.15) 0%, transparent 48%),
+      linear-gradient(180deg, #f3e8dc 0%, #e4d3c1 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .glass {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgba(68, 44, 24, 0.10);
+  }
+
+  /* ================= AUTH SCREEN (LOGIN / DAFTAR) ================= */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #f4e9dd 0%, #dfccb7 100%);
+    padding: 20px;
+  }
+  #auth-screen.hidden { display: none; }
+
+  .auth-card {
+    width: 100%;
+    max-width: 390px;
+    border-radius: 26px;
+    padding: 28px 22px;
+    background: rgba(255, 251, 246, 0.94);
+    border: 1.5px solid var(--card-border);
+    box-shadow: 0 18px 42px rgba(68, 44, 24, 0.16);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #ece0d3;
+    padding: 4px;
+    border-radius: 14px;
+    margin: 18px 0;
+  }
+  .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .auth-tab.active {
+    background: #fff;
+    color: var(--green-neon);
+    box-shadow: 0 3px 8px rgba(68, 44, 24, 0.1);
+  }
+
+  .forgot-link {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange);
+    margin: -6px 0 14px;
+    cursor: pointer;
+  }
+
+  .auth-msg {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+
+  /* ================= PIN PORTAL ================= */
+  #pin-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #f4e9dd 0%, #dfccb7 100%);
+    background-image:
+      radial-gradient(circle at 50% 22%, rgba(34, 197, 94, 0.18) 0%, transparent 50%),
+      radial-gradient(circle at 50% 82%, rgba(249, 115, 22, 0.14) 0%, transparent 55%);
+    padding: 24px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #pin-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.05);
+  }
+
+  .pin-header { text-align: center; margin-bottom: 24px; }
+  .pin-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--green-bright), var(--orange-bright));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; box-shadow: 0 8px 22px var(--green-glow);
+  }
+  .pin-header h1 { font-size: 23px; font-weight: 800; color: var(--text-main); }
+  .pin-header p { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+  .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
+  .pin-dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2.5px solid var(--choco-border); background: rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+  }
+  .pin-dot.filled {
+    background: var(--green-neon); border-color: var(--green-neon);
+    box-shadow: 0 0 10px var(--green-glow); transform: scale(1.15);
+  }
+  .pin-dot.error {
+    background: var(--orange); border-color: var(--orange);
+    box-shadow: 0 0 10px var(--orange-glow);
+  }
+
+  .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 16px; }
+  .key {
+    width: 74px; height: 74px; border-radius: 50%;
+    border: 1.5px solid rgba(139, 98, 66, 0.25);
+    background: rgba(255, 252, 248, 0.85); color: var(--text-main);
+    font-size: 24px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(68, 44, 24, 0.08); transition: all 0.15s ease;
+  }
+  .key:active { background: var(--green-bright); border-color: var(--green-neon); color: #fff; transform: scale(0.92); }
+  .key.action { font-size: 17px; background: transparent; border-color: transparent; box-shadow: none; color: var(--orange); }
+
+  .shake { animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* ================= MAIN APP ================= */
+  #app { max-width: 720px; margin: 0 auto; padding: 20px 16px 115px; display: none; }
+  #app.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 13px;
+    background: linear-gradient(135deg, var(--green-bright), var(--orange-bright));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 20px; color: #fff; box-shadow: 0 4px 14px var(--green-glow);
+  }
+  .brand h2 { font-size: 19px; font-weight: 800; color: var(--text-main); }
+  .brand span { font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; }
+
+  .sync-pill {
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 20px;
+    background: #dcfce7; color: #15803d; border: 1px solid rgba(22, 163, 74, 0.35);
+    display: inline-block; margin-top: 2px;
+  }
+
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--card-border); background: rgba(255, 251, 246, 0.9);
+    color: var(--text-main); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 18px;
+    box-shadow: 0 3px 10px rgba(68, 44, 24, 0.08);
+  }
+
+  .search-box {
+    width: 100%; padding: 13px 16px; border-radius: 14px;
+    border: 1.5px solid var(--card-border); background: rgba(255, 252, 248, 0.92);
+    color: var(--text-main); font-size: 14px; outline: none; margin-bottom: 18px;
+  }
+  .search-box:focus { border-color: var(--green-neon); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
+
+  .back-bar {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    cursor: pointer; color: var(--green-neon); font-weight: 800; font-size: 14px; width: fit-content;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .folder-card {
+    border-radius: 18px; padding: 16px; cursor: pointer; position: relative;
+    overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+  }
+  .folder-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--green-bright), var(--orange-bright));
+  }
+  .folder-card:hover { transform: translateY(-2px); border-color: var(--green-neon); }
+  .folder-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .folder-icon {
+    font-size: 24px; background: #f3e4d4; border: 1px solid rgba(139, 98, 66, 0.2);
+    width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  }
+  .count-pill {
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px;
+    background: rgba(249, 115, 22, 0.15); color: var(--orange); border: 1px solid rgba(249, 115, 22, 0.35);
+  }
+  .folder-email { font-size: 15px; font-weight: 800; color: var(--text-main); word-break: break-all; margin-bottom: 4px; }
+  .folder-pass-preview { font-size: 12px; color: var(--text-muted); font-family: monospace; font-weight: 600; }
+
+  .email-hero {
+    border-radius: 20px; padding: 18px; margin-bottom: 18px;
+    background: linear-gradient(135deg, #fffaf4 0%, #e7f6ec 100%);
+    border: 1.5px solid rgba(22, 163, 74, 0.45);
+  }
+  .email-hero-title { font-size: 17px; font-weight: 800; color: var(--text-main); word-break: break-all; margin-bottom: 10px; }
+  .cred-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f5ebe0; border: 1px solid rgba(139, 98, 66, 0.22);
+    padding: 10px 12px; border-radius: 12px; gap: 8px; margin-top: 8px;
+  }
+  .cred-text { font-family: "Courier New", monospace; font-size: 14px; font-weight: 800; color: #15803d; word-break: break-all; }
+  .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .chip-btn {
+    border: 1px solid rgba(139, 98, 66, 0.28); background: #fff; color: var(--text-main);
+    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chip-btn.danger { color: var(--orange); border-color: rgba(234, 88, 12, 0.35); }
+
+  .platform-card { border-radius: 16px; padding: 15px; margin-bottom: 12px; border-left: 5px solid var(--orange-bright); }
+  .platform-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .platform-name { font-size: 15px; font-weight: 800; color: var(--text-main); }
+  .platform-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  /* ================= BOTTOM NAV (HOME DI TENGAH) ================= */
+  .bottom-nav {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 28px); max-width: 440px; height: 66px; border-radius: 24px;
+    background: rgba(255, 250, 244, 0.96); backdrop-filter: blur(20px);
+    border: 1.5px solid rgba(139, 98, 66, 0.28); box-shadow: 0 12px 30px rgba(68, 44, 24, 0.20);
+    display: flex; align-items: center; justify-content: space-around; z-index: 150; padding: 0 10px;
+  }
+  .nav-item {
+    background: transparent; border: none; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11px; font-weight: 800; cursor: pointer; width: 72px; height: 52px; border-radius: 14px;
+  }
+  .nav-item span.ico { font-size: 20px; line-height: 1; }
+  .nav-home {
+    width: 64px; height: 64px; border-radius: 50%; margin-top: -30px;
+    background: linear-gradient(135deg, var(--green-bright), var(--green-neon));
+    border: 4px solid var(--bg-milk); color: #fff; font-size: 25px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 6px 20px var(--green-glow);
+  }
+  .nav-add { color: var(--orange); }
+  .nav-add .ico {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--orange-bright), var(--orange));
+    color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px var(--orange-glow);
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(46, 31, 20, 0.45); backdrop-filter: blur(5px);
+    z-index: 500; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 420px; border-radius: 22px; padding: 22px;
+    background: #fbf4ec; border: 1.5px solid rgba(139, 98, 66, 0.28);
+  }
+  .modal-box h3 { font-size: 18px; color: var(--text-main); font-weight: 800; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700; }
+  .field input, .field textarea {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid rgba(139, 98, 66, 0.28); background: #fff; color: var(--text-main);
+    font-size: 14px; outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--green-neon); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn { padding: 11px 18px; border-radius: 12px; border: none; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .btn-ghost { background: #e8d9c8; color: var(--text-main); }
+  .btn-primary { background: linear-gradient(135deg, var(--green-bright), var(--green-neon)); color: #fff; box-shadow: 0 4px 12px var(--green-glow); }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; font-weight: 600;
+    border: 1.5px dashed rgba(139, 98, 66, 0.35); border-radius: 18px; background: rgba(255, 252, 248, 0.5);
+  }
+
+  #toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--green-neon); color: #fff; font-weight: 800; font-size: 13px;
+    padding: 10px 20px; border-radius: 30px; opacity: 0; pointer-events: none;
+    transition: all 0.25s ease; z-index: 2000; box-shadow: 0 6px 18px var(--green-glow);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="toast">Tersimpan!</div>
+
+<!-- ================= 1. LAYAR LOGIN / DAFTAR EMAIL (FIREBASE) ================= -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="pin-header" style="margin-bottom:10px;">
+      <div class="pin-icon">🔐</div>
+      <h1>Vault Note</h1>
+      <p>Masuk agar catatan aman di Cloud</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Masuk</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Daftar Baru</button>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="auth-email" placeholder="nama@email.com">
+    </div>
+    <div class="field">
+      <label>Password Akun</label>
+      <input type="password" id="auth-password" placeholder="Minimal 6 karakter">
+    </div>
+
+    <span class="forgot-link" id="btn-forgot" onclick="handleForgotPassword()">Lupa Password?</span>
+
+    <button class="btn btn-primary" style="width:100%; padding:13px;" id="auth-submit-btn" onclick="handleAuthSubmit()">Masuk</button>
+    <div class="auth-msg" id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ================= 2. PORTAL PIN 6 ANGKA (KUNCI & ENKRIPSI) ================= -->
+<div id="pin-screen" class="hidden">
+  <div class="pin-header">
+    <div class="pin-icon">🛡️</div>
+    <h1 id="pin-title">Vault Note</h1>
+    <p id="pin-subtitle">Masukkan 6 angka PIN untuk membuka</p>
+  </div>
+
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+  </div>
+
+  <div class="keypad">
+    <button class="key" onclick="pressPin('1')">1</button>
+    <button class="key" onclick="pressPin('2')">2</button>
+    <button class="key" onclick="pressPin('3')">3</button>
+    <button class="key" onclick="pressPin('4')">4</button>
+    <button class="key" onclick="pressPin('5')">5</button>
+    <button class="key" onclick="pressPin('6')">6</button>
+    <button class="key" onclick="pressPin('7')">7</button>
+    <button class="key" onclick="pressPin('8')">8</button>
+    <button class="key" onclick="pressPin('9')">9</button>
+    <button class="key action" onclick="clearPin()">C</button>
+    <button class="key" onclick="pressPin('0')">0</button>
+    <button class="key action" onclick="delPin()">⌫</button>
+  </div>
+
+  <p style="margin-top:20px; font-size:12px; font-weight:700; color:var(--orange); cursor:pointer;" onclick="handleLogout()">Keluar / Ganti Akun Email</p>
+</div>
+
+<!-- ================= 3. MAIN APPLICATION ================= -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">V</div>
+      <div>
+        <h2>Vault Note</h2>
+        <span id="user-email-label">Folder Email & Password</span>
+        <span class="sync-pill" id="sync-status">☁️ Tersinkron</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" title="Ganti PIN" onclick="openModal('modal-pin')">🔑</button>
+      <button class="icon-btn" title="Keluar Akun" onclick="handleLogout()">🚪</button>
+    </div>
+  </div>
+
+  <div id="view-folders">
+    <input type="text" class="search-box" id="search-input" placeholder="🔍 Cari email atau platform..." oninput="renderFolders()">
+    <div class="grid" id="folders-container"></div>
+  </div>
+
+  <div id="view-detail" style="display:none;">
+    <div class="back-bar" onclick="goHome()">← Kembali ke Daftar Folder Email</div>
+    <div id="detail-hero"></div>
+    <h4 style="font-size:14px; color:var(--text-muted); font-weight:700; margin-bottom:12px;">Platform yang terhubung ke email ini:</h4>
+    <div id="platforms-container"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="lockApp()">
+      <span class="ico">🔒</span>
+      <span>Kunci</span>
+    </button>
+    <button class="nav-home" onclick="goHome()">🏠</button>
+    <button class="nav-item nav-add" onclick="handleFabClick()">
+      <span class="ico">*</span>
+      <span>Baru</span>
+    </button>
+  </div>
+</div>
+
+<!-- MODAL FOLDER -->
+<div class="modal-backdrop" id="modal-folder">
+  <div class="modal-box">
+    <h3 id="modal-folder-title">Buat Folder Email Baru</h3>
+    <input type="hidden" id="edit-folder-id">
+    <div class="field"><label>Alamat Email Utama</label><input type="email" id="input-folder-email" placeholder="contoh: akajsj@gmail.com"></div>
+    <div class="field"><label>Password Email Utama</label><input type="text" id="input-folder-pass" placeholder="contoh: werrixyi234"></div>
+    <div class="field"><label>Catatan Tambahan (Opsional)</label><textarea id="input-folder-note" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-folder')">Batal</button>
+      <button class="btn btn-primary" onclick="saveFolder()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PLATFORM -->
+<div class="modal-backdrop" id="modal-platform">
+  <div class="modal-box">
+    <h3 id="modal-platform-title">Tambah Platform Baru</h3>
+    <input type="hidden" id="edit-platform-id">
+    <div class="field"><label>Nama Platform / Aplikasi</label><input type="text" id="input-plat-name" placeholder="Instagram, Facebook, GitHub..."></div>
+    <div class="field"><label>Username / ID Login (Opsional)</label><input type="text" id="input-plat-user"></div>
+    <div class="field"><label>Password Platform</label><input type="text" id="input-plat-pass"></div>
+    <div class="field"><label>Catatan (Opsional)</label><textarea id="input-plat-note" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-platform')">Batal</button>
+      <button class="btn btn-primary" onclick="savePlatform()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GANTI PIN -->
+<div class="modal-backdrop" id="modal-pin">
+  <div class="modal-box">
+    <h3>Ganti PIN 6 Angka</h3>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Data cloud akan otomatis dienkripsi ulang dengan PIN baru Anda.</p>
+    <div class="field"><label>PIN Baru (6 Angka)</label><input type="tel" maxlength="6" id="input-new-pin" placeholder="123456"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pin')">Batal</button>
+      <button class="btn btn-primary" onclick="saveNewPin()">Simpan PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FIREBASE SDK (COMPAT) ================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyABX-f--rWS8IHyR28CC0d4Y8sdyqIMQ3Y",
+    authDomain: "vault-note-caf43.firebaseapp.com",
+    projectId: "vault-note-caf43",
+    storageBucket: "vault-note-caf43.firebasestorage.app",
+    messagingSenderId: "581117592464",
+    appId: "1:581117592464:web:eebe73869a36331744e915"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // State Global
+  let currentUser = null;
+  let activePin = '';
+  let currentPinInput = '';
+  let isCreatingPin = false;
+  let vaultData = [];
+  let cloudCipherText = null;
+  let activeFolderId = null;
+  let revealMap = {};
+  let authMode = 'login';
+
+  // ================= ENKRIPSI AES-GCM (WEB CRYPTO API) =================
+  async function deriveKey(pin, saltHex) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pin + '_' + currentUser.uid), 'PBKDF2', false, ['deriveKey']);
+    const salt = new Uint8Array(saltHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 60000, hash: 'SHA-256' },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptVault(dataObj, pin) {
+    const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+    const ivBytes = crypto.getRandomValues(new Uint8Array(12));
+    const saltHex = Array.from(saltBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    const ivHex = Array.from(ivBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    const key = await deriveKey(pin, saltHex);
+    const enc = new TextEncoder();
+    const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivBytes }, key, enc.encode(JSON.stringify(dataObj)));
+    const cipherB64 = btoa(String.fromCharCode(...new Uint8Array(cipherBuf)));
+    return JSON.stringify({ s: saltHex, i: ivHex, d: cipherB64 });
+  }
+
+  async function decryptVault(packedStr, pin) {
+    const { s, i, d } = JSON.parse(packedStr);
+    const key = await deriveKey(pin, s);
+    const ivBytes = new Uint8Array(i.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+    const cipherBytes = Uint8Array.from(atob(d), c => c.charCodeAt(0));
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBytes }, key, cipherBytes);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  // ================= AUTH LOGIC =================
+  function switchAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+    document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+    document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Masuk' : 'Daftar Akun';
+    document.getElementById('btn-forgot').style.display = mode === 'login' ? 'block' : 'none';
+    setAuthMsg('');
+  }
+
+  function setAuthMsg(msg, isOk = false) {
+    const el = document.getElementById('auth-msg');
+    el.style.color = isOk ? 'var(--green-neon)' : 'var(--orange)';
+    el.textContent = msg;
+  }
+
+  async function handleAuthSubmit() {
+    const email = document.getElementById('auth-email').value.trim();
+    const pass = document.getElementById('auth-password').value;
+    if (!email || pass.length < 6) return setAuthMsg('Masukkan email valid & password min. 6 karakter.');
+
+    setAuthMsg('Memproses...', true);
+    try {
+      if (authMode === 'login') {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } else {
+        await auth.createUserWithEmailAndPassword(email, pass);
+      }
+    } catch (e) {
+      setAuthMsg(e.message);
+    }
+  }
+
+  async function handleForgotPassword() {
+    const email = document.getElementById('auth-email').value.trim();
+    if (!email) return setAuthMsg('Ketik alamat email Anda di atas dulu.');
+    try {
+      await auth.sendPasswordResetEmail(email);
+      setAuthMsg('Link reset password telah dikirim ke email Anda!', true);
+    } catch (e) {
+      setAuthMsg(e.message);
+    }
+  }
+
+  async function handleLogout() {
+    if (!confirm('Keluar dari akun email ini?')) return;
+    await auth.signOut();
+    activePin = '';
+    vaultData = [];
+    cloudCipherText = null;
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('pin-screen').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      currentUser = null;
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('pin-screen').classList.add('hidden');
+      document.getElementById('app').classList.remove('active');
+      return;
+    }
+
+    currentUser = user;
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('user-email-label').textContent = user.email;
+
+    try {
+      const doc = await db.collection('vaults').doc(user.uid).get();
+      if (doc.exists && doc.data().cipher) {
+        cloudCipherText = doc.data().cipher;
+        isCreatingPin = false;
+        document.getElementById('pin-title').textContent = 'Masukkan PIN';
+        document.getElementById('pin-subtitle').textContent = 'Gunakan PIN 6 angka untuk membuka catatan Anda';
+      } else {
+        cloudCipherText = null;
+        isCreatingPin = true;
+        document.getElementById('pin-title').textContent = 'Buat PIN 6 Angka';
+        document.getElementById('pin-subtitle').textContent = 'PIN ini mengunci & mengenkripsi seluruh catatan Anda';
+      }
+    } catch (err) {
+      showToast('Mode offline / gagal muat cloud');
+    }
+
+    currentPinInput = '';
+    updateDots();
+    document.getElementById('pin-screen').classList.remove('hidden');
+  });
+
+  // ================= PIN LOGIC =================
+  function updateDots(isError = false) {
+    document.querySelectorAll('.pin-dot').forEach((dot, i) => {
+      dot.classList.remove('filled', 'error');
+      if (isError) dot.classList.add('error');
+      else if (i < currentPinInput.length) dot.classList.add('filled');
+    });
+  }
+
+  function pressPin(num) {
+    if (currentPinInput.length >= 6) return;
+    currentPinInput += num;
+    updateDots();
+    if (currentPinInput.length === 6) setTimeout(verifyPin, 120);
+  }
+  function delPin() { currentPinInput = currentPinInput.slice(0, -1); updateDots(); }
+  function clearPin() { currentPinInput = ''; updateDots(); }
+
+  async function verifyPin() {
+    if (isCreatingPin) {
+      activePin = currentPinInput;
+      vaultData = [];
+      await syncToCloud();
+      isCreatingPin = false;
+      enterApp();
+      return;
+    }
+
+    try {
+      vaultData = await decryptVault(cloudCipherText, currentPinInput);
+      activePin = currentPinInput;
+      enterApp();
+    } catch (e) {
+      const dotsEl = document.getElementById('pin-dots');
+      updateDots(true);
+      dotsEl.classList.add('shake');
+      setTimeout(() => { dotsEl.classList.remove('shake'); currentPinInput = ''; updateDots(); }, 420);
+    }
+  }
+
+  function enterApp() {
+    currentPinInput = '';
+    updateDots();
+    document.getElementById('pin-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('active');
+    renderFolders();
+  }
+
+  function lockApp() {
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('pin-screen').classList.remove('hidden');
+    document.getElementById('pin-title').textContent = 'Masukkan PIN';
+    document.getElementById('pin-subtitle').textContent = 'Masukkan 6 angka PIN untuk membuka';
+    activeFolderId = null;
+  }
+
+  async function saveNewPin() {
+    const val = document.getElementById('input-new-pin').value.trim();
+    if (!/^\d{6}$/.test(val)) return alert('PIN harus tepat 6 angka!');
+    activePin = val;
+    await syncToCloud();
+    closeModal('modal-pin');
+    showToast('PIN & enkripsi cloud diperbarui!');
+  }
+
+  // ================= SINKRONISASI CLOUD =================
+  async function syncToCloud() {
+    const pill = document.getElementById('sync-status');
+    pill.textContent = '⏳ Menyimpan...';
+    try {
+      const cipher = await encryptVault(vaultData, activePin);
+      cloudCipherText = cipher;
+      await db.collection('vaults').doc(currentUser.uid).set({
+        cipher,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      pill.textContent = '☁️ Tersinkron';
+    } catch (e) {
+      pill.textContent = '⚠️ Gagal Sync';
+    }
+  }
+
+  // ================= VIEW & CRUD =================
+  function renderFolders() {
+    const container = document.getElementById('folders-container');
+    const q = (document.getElementById('search-input').value || '').toLowerCase();
+    const filtered = vaultData.filter(f =>
+      f.email.toLowerCase().includes(q) || f.platforms.some(p => p.name.toLowerCase().includes(q))
+    );
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada folder email. Tekan tombol <b>*</b> di kanan bawah untuk membuat baru.</div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(f => `
+      <div class="folder-card glass" onclick="openFolder('${f.id}')">
+        <div class="folder-top">
+          <div class="folder-icon">📁</div>
+          <span class="count-pill">${f.platforms.length} Platform</span>
+        </div>
+        <div class="folder-email">${escapeHtml(f.email)}</div>
+        <div class="folder-pass-preview">Pass: ••••••••</div>
+      </div>
+    `).join('');
+  }
+
+  function openFolder(id) {
+    activeFolderId = id;
+    document.getElementById('view-folders').style.display = 'none';
+    document.getElementById('view-detail').style.display = 'block';
+    renderDetail();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHome() {
+    activeFolderId = null;
+    document.getElementById('view-detail').style.display = 'none';
+    document.getElementById('view-folders').style.display = 'block';
+    renderFolders();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderDetail() {
+    const folder = vaultData.find(f => f.id === activeFolderId);
+    if (!folder) return goHome();
+    const showF = !!revealMap['folder_' + folder.id];
+    document.getElementById('detail-hero').innerHTML = `
+      <div class="email-hero">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div class="email-hero-title">📧 ${escapeHtml(folder.email)}</div>
+          <div class="mini-actions">
+            <button class="chip-btn" onclick="editFolder('${folder.id}')">Edit</button>
+            <button class="chip-btn danger" onclick="deleteFolder('${folder.id}')">Hapus</button>
+          </div>
+        </div>
+        <div class="cred-row">
+          <span class="cred-text">${showF ? escapeHtml(folder.password) : '••••••••••'}</span>
+          <div class="mini-actions">
+            <button class="chip-btn" onclick="toggleReveal('folder_${folder.id}')">${showF ? 'Tutup' : 'Lihat'}</button>
+            <button class="chip-btn" onclick="copyText('${escapeJs(folder.password)}')">Salin</button>
+          </div>
+        </div>
+        ${folder.note ? `<div class="platform-note">Catatan: ${escapeHtml(folder.note)}</div>` : ''}
+      </div>
+    `;
+
+    const pBox = document.getElementById('platforms-container');
+    if (!folder.platforms.length) {
+      pBox.innerHTML = `<div class="empty-state">Belum ada platform di email ini. Tekan tombol <b>*</b> di kanan bawah untuk menambah platform.</div>`;
+      return;
+    }
+    pBox.innerHTML = folder.platforms.map(p => {
+      const k = 'plat_' + p.id;
+      const showP = !!revealMap[k];
+      return `
+        <div class="platform-card glass">
+          <div class="platform-head">
+            <div class="platform-name">🌐 ${escapeHtml(p.name)}</div>
+            <div class="mini-actions">
+              <button class="chip-btn" onclick="editPlatform('${p.id}')">Edit</button>
+              <button class="chip-btn danger" onclick="deletePlatform('${p.id}')">Hapus</button>
+            </div>
+          </div>
+          ${p.username ? `<div style="font-size:12px; color:var(--orange); margin-bottom:6px; font-weight:700;">User: ${escapeHtml(p.username)}</div>` : ''}
+          <div class="cred-row">
+            <span class="cred-text">${showP ? escapeHtml(p.password) : '••••••••••'}</span>
+            <div class="mini-actions">
+              <button class="chip-btn" onclick="toggleReveal('${k}')">${showP ? 'Tutup' : 'Lihat'}</button>
+              <button class="chip-btn" onclick="copyText('${escapeJs(p.password)}')">Salin</button>
+            </div>
+          </div>
+          ${p.note ? `<div class="platform-note">${escapeHtml(p.note)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function handleFabClick() {
+    if (activeFolderId) {
+      document.getElementById('modal-platform-title').textContent = 'Tambah Platform Baru';
+      ['edit-platform-id','input-plat-name','input-plat-user','input-plat-pass','input-plat-note'].forEach(i => document.getElementById(i).value = '');
+      openModal('modal-platform');
+    } else {
+      document.getElementById('modal-folder-title').textContent = 'Buat Folder Email Baru';
+      ['edit-folder-id','input-folder-email','input-folder-pass','input-folder-note'].forEach(i => document.getElementById(i).value = '');
+      openModal('modal-folder');
+    }
+  }
+
+  async function saveFolder() {
+    const id = document.getElementById('edit-folder-id').value;
+    const email = document.getElementById('input-folder-email').value.trim();
+    const pass = document.getElementById('input-folder-pass').value;
+    const note = document.getElementById('input-folder-note').value.trim();
+    if (!email || !pass) return alert('Email dan Password wajib diisi!');
+    if (id) {
+      const f = vaultData.find(x => x.id === id);
+      if (f) { f.email = email; f.password = pass; f.note = note; }
+    } else {
+      vaultData.unshift({ id: 'f_' + Date.now(), email, password: pass, note, platforms: [] });
+    }
+    closeModal('modal-folder');
+    activeFolderId ? renderDetail() : renderFolders();
+    await syncToCloud();
+    showToast('Folder tersimpan di Cloud!');
+  }
+
+  function editFolder(id) {
+    const f = vaultData.find(x => x.id === id);
+    if (!f) return;
+    document.getElementById('modal-folder-title').textContent = 'Edit Folder Email';
+    document.getElementById('edit-folder-id').value = f.id;
+    document.getElementById('input-folder-email').value = f.email;
+    document.getElementById('input-folder-pass').value = f.password;
+    document.getElementById('input-folder-note').value = f.note || '';
+    openModal('modal-folder');
+  }
+
+  async function deleteFolder(id) {
+    if (!confirm('Hapus folder email ini beserta seluruh platform di dalamnya?')) return;
+    vaultData = vaultData.filter(x => x.id !== id);
+    goHome();
+    await syncToCloud();
+    showToast('Folder dihapus');
+  }
+
+  async function savePlatform() {
+    const pid = document.getElementById('edit-platform-id').value;
+    const name = document.getElementById('input-plat-name').value.trim();
+    const user = document.getElementById('input-plat-user').value.trim();
+    const pass = document.getElementById('input-plat-pass').value;
+    const note = document.getElementById('input-plat-note').value.trim();
+    if (!name || !pass) return alert('Nama Platform dan Password wajib diisi!');
+    const folder = vaultData.find(x => x.id === activeFolderId);
+    if (!folder) return;
+    if (pid) {
+      const p = folder.platforms.find(x => x.id === pid);
+      if (p) { p.name = name; p.username = user; p.password = pass; p.note = note; }
+    } else {
+      folder.platforms.unshift({ id: 'p_' + Date.now(), name, username: user, password: pass, note });
+    }
+    closeModal('modal-platform');
+    renderDetail();
+    await syncToCloud();
+    showToast('Platform tersimpan di Cloud!');
+  }
+
+  function editPlatform(pid) {
+    const folder = vaultData.find(x => x.id === activeFolderId);
+    const p = folder?.platforms.find(x => x.id === pid);
+    if (!p) return;
+    document.getElementById('modal-platform-title').textContent = 'Edit Platform';
+    document.getElementById('edit-platform-id').value = p.id;
+    document.getElementById('input-plat-name').value = p.name;
+    document.getElementById('input-plat-user').value = p.username || '';
+    document.getElementById('input-plat-pass').value = p.password;
+    document.getElementById('input-plat-note').value = p.note || '';
+    openModal('modal-platform');
+  }
+
+  async function deletePlatform(pid) {
+    if (!confirm('Hapus catatan platform ini?')) return;
+    const folder = vaultData.find(x => x.id === activeFolderId);
+    if (folder) {
+      folder.platforms = folder.platforms.filter(x => x.id !== pid);
+      renderDetail();
+      await syncToCloud();
+      showToast('Platform dihapus');
+    }
+  }
+
+  function toggleReveal(k) { revealMap[k] = !revealMap[k]; renderDetail(); }
+  function copyText(txt) { navigator.clipboard.writeText(txt).then(() => showToast('Password disalin!')); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  function escapeJs(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+</script>
+</body>
+</html>
